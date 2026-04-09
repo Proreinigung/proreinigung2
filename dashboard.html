@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mein Konto — Proreinigung</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.tab-panel{display:none}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#fff;border-radius:var(--r-lg);padding:36px;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-xl)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.modal-header h3{font-size:1.2rem}
+.modal-close{width:32px;height:32px;border-radius:50%;background:var(--light);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:var(--t)}
+.modal-close:hover{background:var(--gray-200)}
+.modal-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+.modal-detail-grid div{font-size:.9rem;padding:10px 0;border-bottom:1px solid var(--gray-200)}
+</style>
+</head>
+<body>
+<div class="dashboard-layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <a href="index.html" class="nav-logo">
+        <img src="assets/images/logo.png" alt="Proreinigung" style="height:95px;width:auto">
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-label">Hauptmenü</span>
+      <a href="#" class="sidebar-link" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Übersicht</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/></svg>
+        <span>Meine Aufträge</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="messages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        <span>Nachrichten</span>
+        <span class="badge" id="msg-badge" style="display:none">!</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="invoices">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Rechnungen</span>
+      </a>
+      <span class="sidebar-label">Konto</span>
+      <a href="quote.html" class="sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Neuen Auftrag anfragen</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Mein Profil</span>
+      </a>
+      <a href="#" class="sidebar-link" onclick="logoutUser()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Abmelden</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ── Main ─────────────────────────────────────────────── -->
+  <main class="dash-main">
+    <div class="dash-header">
+      <h1 id="dash-page-title">Übersicht</h1>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="dash-user">
+          <div class="dash-avatar" data-user-initials>MK</div>
+          <div class="dash-user-info">
+            <div class="name" data-user-name>Wird geladen…</div>
+            <div class="role">Kunde</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-content">
+
+      <!-- OVERVIEW -->
+      <div id="overview" class="tab-panel">
+        <div class="dash-cards">
+          <div class="dash-card">
+            <div class="dash-card-icon" style="background:#EBF5FB;color:#1565C0;font-size:1.4rem">📋</div>
+            <div class="dash-card-val" id="stat-orders">0</div>
+            <div class="dash-card-label">Aufträge gesamt</div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-icon" style="background:#D4EDDA;color:#155724;font-size:1.4rem">✅</div>
+            <div class="dash-card-val" id="stat-active">0</div>
+            <div class="dash-card-label">Aktive Aufträge</div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-icon" style="background:#CCE5FF;color:#004085;font-size:1.4rem">🏆</div>
+            <div class="dash-card-val" id="stat-done">0</div>
+            <div class="dash-card-label">Abgeschlossen</div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-icon" style="background:#FFF3CD;color:#856404;font-size:1.4rem">🧾</div>
+            <div class="dash-card-val" id="stat-invoices">0</div>
+            <div class="dash-card-label">Rechnungen</div>
+          </div>
+        </div>
+
+        <!-- Welcome box -->
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h2>Willkommen zurück, <span data-user-first>…</span>!</h2>
+            <a href="quote.html" class="btn btn-secondary btn-sm"><i class="fas fa-plus"></i> Neuer Auftrag</a>
+          </div>
+          <p style="color:var(--text-light);font-size:.9rem;margin-bottom:24px">Hier finden Sie eine Übersicht Ihrer Aktivitäten. Verwalten Sie Ihre Aufträge, Nachrichten und Rechnungen bequem an einem Ort.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a href="#" class="btn btn-outline btn-sm" onclick="activateTabDirect('orders')">📋 Meine Aufträge</a>
+            <a href="#" class="btn btn-outline btn-sm" onclick="activateTabDirect('messages')">💬 Nachrichten</a>
+            <a href="#" class="btn btn-outline btn-sm" onclick="activateTabDirect('invoices')">🧾 Rechnungen</a>
+            <a href="contact.html" class="btn btn-outline btn-sm">📞 Kontakt</a>
+          </div>
+        </div>
+
+        <!-- Recent messages overview -->
+        <div class="dash-section">
+          <div class="dash-section-header"><h2>Letzte Nachrichten</h2></div>
+          <div id="messages-list" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div id="orders" class="tab-panel">
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h2>Meine Aufträge</h2>
+            <a href="quote.html" class="btn btn-secondary btn-sm"><i class="fas fa-plus"></i> Neuer Auftrag</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Auftrags-Nr.</th><th>Leistung</th><th>Adresse</th><th>Termin</th><th>Betrag</th><th>Status</th><th>Aktionen</th>
+              </tr></thead>
+              <tbody id="orders-tbody">
+                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-light)">Wird geladen…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div id="messages" class="tab-panel">
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h2>Nachrichten</h2>
+            <a href="contact.html" class="btn btn-secondary btn-sm"><i class="fas fa-envelope"></i> Kontaktieren Sie uns</a>
+          </div>
+          <div id="messages-list-full" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+        <div class="dash-section" style="margin-top:24px">
+          <h2 style="margin-bottom:16px;font-size:1.05rem">Direktkontakt</h2>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a href="https://wa.me/4906548796557" target="_blank" class="btn btn-secondary" style="background:#25D366;border:none">
+              <i class="fab fa-whatsapp"></i> WhatsApp schreiben
+            </a>
+            <a href="mailto:Proreinigung@gmail.com" class="btn btn-outline">
+              <i class="fas fa-envelope"></i> E-Mail senden
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVOICES -->
+      <div id="invoices" class="tab-panel">
+        <div class="dash-section">
+          <div class="dash-section-header"><h2>Rechnungen</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Rechnungs-Nr.</th><th>Leistung</th><th>Datum</th><th>Betrag</th><th>Status</th><th>Aktionen</th>
+              </tr></thead>
+              <tbody id="invoices-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-light)">Wird geladen…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="profile" class="tab-panel">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+          <div class="dash-section">
+            <div class="dash-section-header"><h2>Profildaten</h2></div>
+            <form id="profile-form">
+              <div class="form-group">
+                <label for="pf-vorname">Vorname</label>
+                <input type="text" id="pf-vorname" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="pf-nachname">Nachname</label>
+                <input type="text" id="pf-nachname" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="pf-email">E-Mail (nicht änderbar)</label>
+                <input type="email" id="pf-email" class="form-control" disabled style="background:var(--light);cursor:not-allowed">
+              </div>
+              <div class="form-group">
+                <label for="pf-telefon">Telefon</label>
+                <input type="tel" id="pf-telefon" class="form-control" placeholder="+49 123 456789">
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Änderungen speichern</button>
+            </form>
+          </div>
+          <div class="dash-section">
+            <div class="dash-section-header"><h2>Passwort ändern</h2></div>
+            <form id="password-form">
+              <div class="form-group">
+                <label for="pw-old">Aktuelles Passwort</label>
+                <input type="password" id="pw-old" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="pw-new">Neues Passwort</label>
+                <input type="password" id="pw-new" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="pw-confirm">Passwort bestätigen</label>
+                <input type="password" id="pw-confirm" class="form-control" required>
+              </div>
+              <button type="submit" class="btn btn-outline" style="width:100%;justify-content:center">Passwort aktualisieren</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dash-content -->
+  </main>
+</div>
+
+<!-- ── Order Detail Modal ──────────────────────────────────── -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title">Auftragsdetails</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Schließen</button>
+      <a href="https://wa.me/4906548796557" target="_blank" class="btn btn-secondary btn-sm" style="background:#25D366;border:none">
+        <i class="fab fa-whatsapp"></i> WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script><script src="js/auth.js"></script>
+<script src="js/db.js"></script>
+<script src="js/realtime.js"></script>
+<script src="js/main.js"></script>
+<script>
+// ── Dashboard Supabase ─────────────────────────────────────────
+let currentUser = null;
+let currentProfile = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const auth = await Auth.requireAuth();
+  if (!auth) return;
+  const { user, profile } = auth;
+  currentUser = user;
+  currentProfile = profile;
+
+  // Fill user info
+  document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = `${profile.vorname} ${profile.nachname}`);
+  document.querySelectorAll('[data-user-first]').forEach(el => el.textContent = profile.vorname);
+  document.querySelectorAll('[data-user-email]').forEach(el => el.textContent = profile.email);
+  document.querySelectorAll('[data-user-initials]').forEach(el => el.textContent = ((profile.vorname||'?')[0]+(profile.nachname||'?')[0]).toUpperCase());
+
+  // Load data
+  await loadStats();
+  await loadOrders();
+  await loadMessages();
+  await loadInvoices();
+  initProfileForm(profile);
+  initTabNav();
+
+  // Real-time: listen for new notifications
+  Realtime.subscribeToOrders(() => { loadStats(); loadOrders(); });
+
+  // Close notif dropdown on outside click
+  
+});
+
+async function loadStats() {
+  const orders = await DB.getOrders({ clientId: currentUser.id });
+  document.getElementById('stat-orders').textContent = orders.length;
+  document.getElementById('stat-active').textContent = orders.filter(o => o.status === 'Aktiv').length;
+  document.getElementById('stat-done').textContent = orders.filter(o => o.status === 'Abgeschlossen').length;
+  const invs = await DB.getInvoices(currentUser.id);
+  document.getElementById('stat-invoices').textContent = invs.length;
+}
+
+async function loadOrders() {
+  const orders = await DB.getOrders({ clientId: currentUser.id });
+  const tbody = document.getElementById('orders-tbody');
+  tbody.innerHTML = orders.length ? orders.map(o => `
+    <tr>
+      <td><strong>${o.order_number}</strong></td>
+      <td>${o.service}</td>
+      <td>${o.adresse||'—'}</td>
+      <td>${o.datum ? new Date(o.datum).toLocaleDateString('de-DE') : '—'}</td>
+      <td>${o.preis||'Auf Anfrage'}</td>
+      <td><span class="status-badge ${statusClass(o.status)}">${o.status}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm btn-outline" onclick="openOrderDetail('${o.id}')">Details</button>
+          ${o.status !== 'Abgeschlossen' && o.status !== 'Storniert'
+            ? `<button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border-radius:999px;padding:7px 14px;font-size:.78rem" onclick="cancelOrder('${o.id}')">Stornieren</button>`
+            : ''}
+        </div>
+      </td>
+    </tr>`).join('')
+  : `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-light)">Noch keine Aufträge.</td></tr>`;
+}
+
+async function loadMessages() {
+  const orders = await DB.getOrders({ clientId: currentUser.id });
+  const allMsgs = [];
+  for (const o of orders.slice(0, 5)) {
+    const msgs = await DB.getOrderMessages(o.id);
+    msgs.forEach(m => allMsgs.push({ ...m, service: o.service, orderNr: o.order_number }));
+  }
+  allMsgs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  const render = (el, msgs) => {
+    if (!el) return;
+    el.innerHTML = msgs.length ? msgs.slice(0,5).map(m => `
+      <div style="display:flex;gap:12px;padding:14px;background:var(--light);border-radius:10px;border:1px solid var(--gray-200)">
+        <div style="width:38px;height:38px;min-width:38px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem">🛡️</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+            <strong style="font-size:.85rem">${m.sender?.vorname||'Team'} ${m.sender?.nachname||''}</strong>
+            <span style="font-size:.72rem;color:var(--text-light)">${new Date(m.created_at).toLocaleDateString('de-DE')}</span>
+          </div>
+          <p style="font-size:.83rem;color:var(--text-light)">${m.message}</p>
+          <span style="font-size:.72rem;color:var(--secondary);font-weight:600">${m.orderNr}</span>
+        </div>
+      </div>`).join('')
+    : '<div style="text-align:center;padding:30px;color:var(--text-light);font-size:.88rem">Keine Nachrichten.</div>';
+  };
+  render(document.getElementById('messages-list'), allMsgs);
+  render(document.getElementById('messages-list-full'), allMsgs);
+}
+
+async function loadInvoices() {
+  const invoices = await DB.getInvoices(currentUser.id);
+  const tbody = document.getElementById('invoices-tbody');
+  tbody.innerHTML = invoices.length ? invoices.map(i => `
+    <tr>
+      <td><strong>${i.invoice_number}</strong></td>
+      <td>${i.order?.service||'—'}</td>
+      <td>${new Date(i.datum).toLocaleDateString('de-DE')}</td>
+      <td><strong>${i.betrag}</strong></td>
+      <td><span class="status-badge ${i.status==='Bezahlt'?'badge-done':'badge-pending'}">${i.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick='downloadInvoicePDF(${JSON.stringify(i).replace(/'/g,"&#39;")})'>
+          <i class="fas fa-file-pdf" style="color:#e53e3e"></i> PDF
+        </button>
+      </td>
+    </tr>`).join('')
+  : `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-light)">Keine Rechnungen.</td></tr>`;
+}
+
+function downloadInvoicePDF(inv) {
+  const service = inv.order?.service || '—';
+  const clientName = `${currentProfile.vorname} ${currentProfile.nachname}`;
+  const date = new Date(inv.datum).toLocaleDateString('de-DE');
+  const dueDate = inv.due_date ? new Date(inv.due_date).toLocaleDateString('de-DE') : '—';
+
+  const html = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">
+  <title>Rechnung ${inv.invoice_number}</title>
+  <style>
+    body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:40px;color:#1a202c;font-size:14px}
+    .header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;padding-bottom:24px;border-bottom:3px solid #0055CC}
+    .logo{font-size:22px;font-weight:900;color:#0055CC;letter-spacing:1px}
+    .logo-tag{font-size:11px;color:#718096;font-weight:400;display:block}
+    .inv-title{font-size:28px;font-weight:800;color:#0055CC;margin-bottom:4px}
+    .inv-number{font-size:16px;color:#4a5568;font-weight:600}
+    .section{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:32px}
+    .section-block h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#718096;margin-bottom:8px}
+    .section-block p{margin:3px 0;color:#2d3748}
+    table{width:100%;border-collapse:collapse;margin-bottom:24px}
+    thead th{background:#0055CC;color:#fff;padding:12px 14px;text-align:left;font-size:12px;font-weight:700;text-transform:uppercase}
+    tbody td{padding:12px 14px;border-bottom:1px solid #e2e8f0}
+    .total-row td{background:#f7fafc;font-weight:800;font-size:16px}
+    .status-badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:800;background:${inv.status==='Bezahlt'?'#D4EDDA':' #FFF3CD'};color:${inv.status==='Bezahlt'?'#155724':'#856404'}}
+    .footer{margin-top:48px;padding-top:20px;border-top:1px solid #e2e8f0;font-size:12px;color:#718096;text-align:center}
+    @media print{body{padding:20px}.footer{position:fixed;bottom:0;width:100%}}
+  </style></head><body>
+  <div class="header">
+    <div>
+      <div class="logo">PROREINIGUNG<span class="logo-tag">Premium Cleaning Services</span></div>
+      <p style="font-size:12px;color:#718096;margin-top:8px">Musterstraße 1 · 80331 München<br>Proreinigung@gmail.com · +49 06548 796557</p>
+    </div>
+    <div style="text-align:right">
+      <div class="inv-title">RECHNUNG</div>
+      <div class="inv-number">${inv.invoice_number}</div>
+      <span class="status-badge">${inv.status}</span>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-block">
+      <h4>Rechnungsempfänger</h4>
+      <p><strong>${clientName}</strong></p>
+      <p>${currentProfile.email||''}</p>
+      <p>${currentProfile.telefon||''}</p>
+    </div>
+    <div class="section-block">
+      <h4>Rechnungsdetails</h4>
+      <p>Datum: <strong>${date}</strong></p>
+      <p>Fällig am: <strong>${dueDate}</strong></p>
+      <p>Auftrags-Nr.: <strong>${inv.order?.order_number||'—'}</strong></p>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Beschreibung</th><th style="text-align:right">Betrag</th></tr></thead>
+    <tbody>
+      <tr><td>${service}</td><td style="text-align:right"><strong>${inv.betrag}</strong></td></tr>
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td style="text-align:right">Gesamtbetrag</td>
+        <td style="text-align:right">${inv.betrag}</td>
+      </tr>
+    </tfoot>
+  </table>
+  <p style="font-size:12px;color:#718096">Bitte überweisen Sie den Betrag innerhalb der Frist auf unser Konto.</p>
+  <div class="footer">© 2026 Proreinigung GmbH · Alle Rechte vorbehalten · Musterstraße 1, 80331 München</div>
+  <script>window.onload=()=>{window.print();setTimeout(()=>window.close(),1000)}<\/script>
+  </body></html>`;
+
+  const w = window.open('', '_blank', 'width=900,height=700');
+  if (w) { w.document.write(html); w.document.close(); }
+}
+
+function initProfileForm(profile) {
+  const form = document.getElementById('profile-form');
+  if (!form) return;
+  form.querySelector('#pf-vorname').value = profile.vorname || '';
+  form.querySelector('#pf-nachname').value = profile.nachname || '';
+  form.querySelector('#pf-email').value = profile.email || '';
+  form.querySelector('#pf-telefon').value = profile.telefon || '';
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const res = await Auth.updateProfile(currentUser.id, {
+      vorname:  form.querySelector('#pf-vorname').value,
+      nachname: form.querySelector('#pf-nachname').value,
+      telefon:  form.querySelector('#pf-telefon').value,
+    });
+    if (res.ok) showToast('Gespeichert', 'Profil aktualisiert.', 'success');
+    else showToast('Fehler', res.msg, 'error');
+  });
+
+  const pwForm = document.getElementById('password-form');
+  if (pwForm) {
+    pwForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const newPw  = document.getElementById('pw-new').value;
+      const confPw = document.getElementById('pw-confirm').value;
+      if (newPw !== confPw) return showToast('Fehler', 'Passwörter stimmen nicht überein.', 'error');
+      if (newPw.length < 6) return showToast('Fehler', 'Mindestens 6 Zeichen.', 'error');
+      const res = await Auth.changePassword(newPw);
+      if (res.ok) { showToast('Aktualisiert', 'Passwort geändert.', 'success'); pwForm.reset(); }
+      else showToast('Fehler', res.msg, 'error');
+    });
+  }
+}
+
+function initTabNav() {
+  const links = document.querySelectorAll('.sidebar-link[data-tab]');
+  const panels = document.querySelectorAll('.tab-panel');
+  const title = document.getElementById('dash-page-title');
+
+  const activate = (tabId) => {
+    links.forEach(l => l.classList.toggle('active', l.dataset.tab === tabId));
+    panels.forEach(p => p.style.display = p.id === tabId ? 'block' : 'none');
+    const active = document.querySelector(`.sidebar-link[data-tab="${tabId}"] span`);
+    if (title && active) title.textContent = active.textContent;
+  };
+
+  links.forEach(l => l.addEventListener('click', e => {
+    e.preventDefault();
+    activate(l.dataset.tab);
+    history.replaceState(null,'',`#${l.dataset.tab}`);
+  }));
+
+  activate(location.hash.slice(1) || 'overview');
+}
+
+async function openOrderDetail(orderId) {
+  const order = await DB.getOrder(orderId);
+  if (!order) return;
+  const modal = document.getElementById('order-modal');
+  document.getElementById('modal-title').textContent = `Auftrag ${order.order_number}`;
+
+  const msgs = await DB.getOrderMessages(orderId);
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-detail-grid">
+      <div><strong>Service:</strong> ${order.service}</div>
+      <div><strong>Status:</strong> <span class="status-badge ${statusClass(order.status)}">${order.status}</span></div>
+      <div><strong>Adresse:</strong> ${order.adresse||'—'}</div>
+      <div><strong>Termin:</strong> ${order.datum ? new Date(order.datum).toLocaleDateString('de-DE') : '—'}</div>
+    </div>
+    <h4 style="margin:16px 0 10px;font-size:.95rem">Nachrichten:</h4>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;margin-bottom:12px">
+      ${msgs.map(m => `<div style="padding:8px 12px;background:${m.sender_role==='client'?'var(--light)':'#EBF5FB'};border-radius:8px;font-size:.85rem"><strong>${m.sender?.vorname||'Team'}:</strong> ${m.message}</div>`).join('') || '<p style="color:var(--text-light);font-size:.85rem">Keine Nachrichten.</p>'}
+    </div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="modal-msg" class="form-control" placeholder="Nachricht senden…" style="flex:1" onkeydown="if(event.key==='Enter')sendModalMsg('${orderId}')">
+      <button class="btn btn-secondary btn-sm" onclick="sendModalMsg('${orderId}')">Senden</button>
+    </div>`;
+  modal.style.display = 'flex';
+}
+
+async function sendModalMsg(orderId) {
+  const input = document.getElementById('modal-msg');
+  const msg = input?.value.trim();
+  if (!msg) return;
+  input.value = '';
+  await DB.sendOrderMessage(orderId, msg);
+  openOrderDetail(orderId);
+}
+
+async function cancelOrder(orderId) {
+  if (!confirm('Auftrag wirklich stornieren?')) return;
+  const res = await DB.cancelOrder(orderId);
+  if (res.ok) { showToast('Storniert', 'Auftrag wurde storniert.', 'success'); loadOrders(); loadStats(); }
+  else showToast('Fehler', res.msg, 'error');
+}
+
+window.closeModal = () => { document.getElementById('order-modal').style.display = 'none'; };
+window.logoutUser = () => Auth.logout();
+window.activateTabDirect = (tabId) => {
+  document.querySelectorAll('.sidebar-link[data-tab]').forEach(l => l.classList.toggle('active', l.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.style.display = p.id === tabId ? 'block' : 'none');
+};
+
+function statusClass(s) {
+  return { 'Ausstehend': 'badge-pending', 'Aktiv': 'badge-active', 'Abgeschlossen': 'badge-done', 'Storniert': 'badge-cancelled' }[s] || 'badge-pending';
+}
+</script>
+</body>
+</html>
